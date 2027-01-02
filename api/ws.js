@@ -1,5 +1,4 @@
 const http = require('node:http');
-const crypto = require('node:crypto');
 const { WebSocketServer } = require('ws');
 
 const server = http.createServer((req, res) => {
@@ -8,7 +7,6 @@ const server = http.createServer((req, res) => {
 });
 const wss = new WebSocketServer({ server });
 const players = new Map();
-
 function sendRoster() {
   const list = [...players.values()].map(({ socket, ...player }) => player);
   for (const player of players.values()) {
@@ -17,9 +15,8 @@ function sendRoster() {
     }
   }
 }
-
 wss.on('connection', socket => {
-  const id = crypto.randomUUID().slice(0, 8);
+  const id = require('node:crypto').randomUUID().slice(0, 8);
   const player = { id, name: 'Driver ' + id.slice(-3), x: 0, y: 0, z: 4, yaw: Math.PI, socket };
   players.set(id, player);
   sendRoster();
@@ -37,5 +34,4 @@ wss.on('connection', socket => {
   });
   socket.on('close', () => { players.delete(id); sendRoster(); });
 });
-
-module.exports = (req, res) => server.emit('request', req, res);
+module.exports = server;
