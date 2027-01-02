@@ -15,3 +15,4 @@ const server = http.createServer((req, res) => {
 });
 if (require.main === module) server.listen(Number(process.env.PORT || 4173), '0.0.0.0');
 module.exports = server;
+module.exports = (req, res) => server.emit('request', req, res);
